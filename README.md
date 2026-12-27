@@ -1,21 +1,25 @@
 # ekko-actions
 
-GitHub Actions for [jaka-k/ekko](https://github.com/jaka-k/ekko), a FluxCD
-GitOps repo. App repos build images; these actions write or propose the
+The `ekko` CLI and its installer action, for [jaka-k/ekko](https://github.com/jaka-k/ekko),
+a FluxCD GitOps repo. App repos build images; `ekko` writes or proposes the
 manifest change; Flux reconciles what ekko records in Git.
 
-| Action | Runs in | What it does | Status |
-|---|---|---|---|
-| [`gitops`](docs/planning/gitops.md) | app repos (marag) | Image tags, GHCR retag, ekko overlay write-back | Go, partly implemented |
-| [`autodev`](docs/planning/autodev.md) | ekko | Rebuilds `dev` from `master` + PRs labelled `dev` | Design only, becomes a CLI command |
+| Command | Runs in | Job |
+|---|---|---|
+| `ekko set-image` | app repos (marag) | set an image tag in an ekko overlay, push to ekko `master` |
+| `ekko promote` | app repos, on release | retag the tested image as `vX.Y.Z`, open the prod PR |
+| `ekko autodev` | ekko | rebuild `dev` from `master` + PRs labelled `dev` |
 
 ```yaml
-- uses: jaka-k/ekko-actions/gitops@v0
-- uses: jaka-k/ekko-actions/autodev@v0
+- uses: jaka-k/ekko-actions@v0   # installs `ekko`
+- run: ekko set-image --env dev --image ghcr.io/jaka-k/app:abc1234-dev
+  env:
+    GH_TOKEN: ${{ steps.app-token.outputs.token }}
 ```
 
-Decisions are in [docs/adr](docs/adr/), background reading in [docs/research](docs/research/). One repo-wide release tag ships both actions
-([why](docs/research/image-promotion-patterns.md#repository-layout-one-repo-for-both-actions)).
+Status: being rebuilt as a Cobra CLI released with GoReleaser. Plan in
+[docs/planning/TODO.md](docs/planning/TODO.md), decisions in [docs/adr](docs/adr/),
+background in [docs/research](docs/research/).
 
 ## License
 

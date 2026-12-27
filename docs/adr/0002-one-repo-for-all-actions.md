@@ -24,7 +24,8 @@
 - − Duplicated CI/release; cross-repo changes for one feature.
 
 ## Decision
-One `ekko-actions` repo, actions in `gitops/` and `autodev/`, one tag for the whole repo.
+One `ekko-actions` repo, one tag for the whole repo. (Originally one folder per
+action; [0005](0005-three-commands-one-installer.md) replaced that with one root installer.)
 
 ## Consequences
 - Action folder name = public `uses:` path; name it for what it does.
