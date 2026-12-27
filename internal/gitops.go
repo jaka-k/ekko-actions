@@ -1,4 +1,4 @@
-package lib
+package internal
 
 // GitHub's noreply format (<bot-user-id>+<app-slug>[bot]@users.noreply.github.com)
 // is what links commits to the app account; id from api.github.com/users/ekko-github%5Bbot%5D

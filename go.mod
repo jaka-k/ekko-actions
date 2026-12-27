@@ -1,4 +1,4 @@
-module github.com/jaka-k/ekko-gitops-action
+module github.com/jaka-k/ekko-actions
 
 go 1.26.4
 

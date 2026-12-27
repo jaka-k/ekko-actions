@@ -1,5 +1,11 @@
 # PLAN: ekko-gitops-action
 
+> Historical design notes. [README](../planning/gitops.md) describes the current
+> action, and [TODO](../planning/TODO.md) tracks the work. The composite action
+> and `go run` model below were superseded by prebuilt binaries and a Node
+> launcher, which [ADR 0001](../adr/0001-go-cli-with-installer-action.md) in turn
+> replaced with a CLI + installer action.
+
 ## Overview
 
 A GitHub Action that builds and pushes Docker images to the GitHub Container

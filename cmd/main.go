@@ -10,7 +10,7 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/jaka-k/ekko-gitops-action/lib"
+	"github.com/jaka-k/ekko-actions/internal"
 	"github.com/sethvargo/go-githubactions"
 )
 
@@ -24,16 +24,16 @@ var commands = map[string]runFunc{
 }
 
 func main() {
-	lib.StepBold("Starting Ekko Gitops Action")
+	internal.StepBold("Starting Ekko Gitops Action")
 
 	if len(os.Args) < 2 {
-		lib.Error("Usage: ekko-gitops-action <command>: %s", names(commands))
+		internal.Error("Usage: ekko-gitops <command>: %s", names(commands))
 		os.Exit(2)
 	}
 
 	run, ok := commands[os.Args[1]]
 	if !ok {
-		lib.Error("Unknown command %q, expected one of: %s", os.Args[1], names(commands))
+		internal.Error("Unknown command %q, expected one of: %s", os.Args[1], names(commands))
 		os.Exit(2)
 	}
 
@@ -44,7 +44,7 @@ func main() {
 	if err := run(ctx, a); err != nil {
 		a.Fatalf("%s: %v", os.Args[1], err) // ::error:: annotation + exit 1
 	}
-	lib.Success("✔ %s finished", os.Args[1])
+	internal.Success("✔ %s finished", os.Args[1])
 }
 
 func generateImages(_ context.Context, a *githubactions.Action) error {
@@ -76,11 +76,11 @@ func generateImages(_ context.Context, a *githubactions.Action) error {
 
 	image := fmt.Sprintf("ghcr.io/%s:%s", pkg, tag)
 
-	lib.Step("generating image reference for %s", gctx.Repository)
-	lib.Sub("ref %s/%s @ %s", gctx.RefType, gctx.RefName, short)
-	lib.StepBold("image: %s", image)
-	lib.SetOutput(a, "docker-tag", tag)
-	lib.SetOutput(a, "docker-image", image)
+	internal.Step("generating image reference for %s", gctx.Repository)
+	internal.Sub("ref %s/%s @ %s", gctx.RefType, gctx.RefName, short)
+	internal.StepBold("image: %s", image)
+	internal.SetOutput(a, "docker-tag", tag)
+	internal.SetOutput(a, "docker-image", image)
 	return nil
 }
 
@@ -89,7 +89,7 @@ func names(m map[string]runFunc) string {
 }
 
 func updateGitops(ctx context.Context, a *githubactions.Action) error {
-	client, err := lib.NewGitHubClient(a)
+	client, err := internal.NewGitHubClient(a)
 	if err != nil {
 		return err
 	}
@@ -98,35 +98,35 @@ func updateGitops(ctx context.Context, a *githubactions.Action) error {
 }
 
 func retagImage(ctx context.Context, a *githubactions.Action) error {
-	image, err := lib.ResolveImage(a)
+	image, err := internal.ResolveImage(a)
 	if err != nil {
 		return err
 	}
 
-	digest, err := lib.GetDigest(image, lib.NewRegistryAuth(a))
+	digest, err := internal.GetDigest(image, internal.NewRegistryAuth(a))
 	if err != nil {
 		return err
 	}
-	lib.Step("retagging %s", image)
-	lib.Sub("digest %s", digest)
-	lib.SetOutput(a, "docker-digest", digest)
+	internal.Step("retagging %s", image)
+	internal.Sub("digest %s", digest)
+	internal.SetOutput(a, "docker-digest", digest)
 
 	// TODO: crane.Copy the digest to the target tag (server-side, no pull)
 	return nil
 }
 
 func verifyArchitecture(ctx context.Context, a *githubactions.Action) error {
-	image, err := lib.ResolveImage(a)
+	image, err := internal.ResolveImage(a)
 	if err != nil {
 		return err
 	}
 
-	platforms, err := lib.ImagePlatforms(ctx, image, lib.NewRegistryAuth(a))
+	platforms, err := internal.ImagePlatforms(ctx, image, internal.NewRegistryAuth(a))
 	if err != nil {
 		return err
 	}
-	lib.Step("verifying architectures of %s", image)
-	lib.Sub("platforms: %s", strings.Join(platforms, ", "))
+	internal.Step("verifying architectures of %s", image)
+	internal.Sub("platforms: %s", strings.Join(platforms, ", "))
 
 	// TODO: compare against an expected-platforms input and fail on mismatch
 	return nil
