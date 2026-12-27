@@ -2,3 +2,6 @@
 
 # Local Claude instructions
 CLAUDE.md
+
+# Local CLI build (go build -o ekko ./cmd)
+/ekko

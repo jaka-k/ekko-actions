@@ -34,8 +34,9 @@ builds from `docker/build-push-action`.
 
 ## CLI and release ([ADR 0001](../adr/0001-go-cli-with-installer-action.md), [0005](../adr/0005-three-commands-one-installer.md))
 
-- [ ] Cobra in `cmd/`: `set-image`, `promote`, `autodev`, `version` (`-ldflags -X`). Flags are the interface; write results to `$GITHUB_OUTPUT` when set.
-- [ ] Remove `generate-images`, `verify-architecture`, `generate-preview` stub; keep the retag code for `promote`
+- [x] Cobra in `cmd/`: `set-image`, `promote`, `autodev` (flags, stubs), `version` (`-ldflags -X main.version/commit/date`), EKKO banner on root help + `version`, `::error::` annotation in Actions
+- [ ] `internal/action.go` still reads `ghToken`/`ghcrToken`/`image` inputs: switch to `GH_TOKEN` env + flags when the commands get real code. Write results to `$GITHUB_OUTPUT` when set.
+- [x] Remove `generate-images`, `verify-architecture`, `generate-preview` stub; registry helpers stay in `internal/` for `promote`
 - [ ] `.goreleaser.yaml` at the root (`main: ./cmd`, `binary: ekko`): linux/darwin × amd64/arm64, archives, `checksums.txt`. Try `goreleaser release --snapshot --clean` first.
 - [ ] Release workflow: tag `v*` → GoReleaser publishes the GitHub Release. Move `v0` only after it's published.
 - [ ] Root `action.yml` → composite installer: install the pinned CLI version (bump it in the release commit before tagging, like `cosign-installer`), verify against `checksums.txt`, cache, add to `PATH`. No inputs besides an optional `version`.
